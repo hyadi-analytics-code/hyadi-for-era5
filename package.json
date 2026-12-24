@@ -1,6 +1,6 @@
 {
   "name": "hyadi-for-era5",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "type": "module",
   "scripts": { "test": "node --test test/solar.test.mjs test/weather.test.mjs test/server.test.mjs", "pack": "node mcpb/pack.mjs" },

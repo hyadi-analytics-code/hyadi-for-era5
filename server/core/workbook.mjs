@@ -37,6 +37,7 @@ function cell(ref, v, style = 0) {
   if (typeof v === "number") return `<c r="${ref}"><v>${v}</v></c>`;
   if (typeof v === "boolean") return `<c r="${ref}" t="b"><v>${+v}</v></c>`;
   if (v instanceof Date) return `<c r="${ref}" s="1"><v>${v.getTime() / 86_400_000 + 25_569}</v></c>`;
+  if (v.day) return `<c r="${ref}" s="3"><v>${Date.parse(`${v.day}T00:00:00Z`) / 86_400_000 + 25_569}</v></c>`; // a date without a time
   return `<c r="${ref}" t="inlineStr"${style ? ` s="${style}"` : ""}><is><t xml:space="preserve">${xml(v)}</t></is></c>`;
 }
 
@@ -48,7 +49,7 @@ export function workbook(sheets) {
     const n = i + 1, range = `A1:${letter(columns.length - 1)}${rows.length + 1}`, hasTable = rows.length > 0;
     const body = [columns, ...rows.map((r) => columns.map((c) => r[c]))].map((values, r) => `<row r="${r + 1}">${values.map((v, c) => cell(letter(c) + (r + 1), v, r ? 0 : 2)).join("")}</row>`);
     const widths = columns.map((c, k) => {
-      const longest = rows.slice(0, 200).reduce((w, r) => Math.max(w, r[c] instanceof Date ? 16 : String(r[c] ?? "").length), c.length + 3);
+      const longest = rows.slice(0, 200).reduce((w, r) => Math.max(w, r[c] instanceof Date || r[c]?.day ? 16 : String(r[c] ?? "").length), c.length + 3);
       return `<col min="${k + 1}" max="${k + 1}" width="${Math.min(longest + 2, 70)}" customWidth="1"/>`;
     });
     files[`xl/worksheets/sheet${n}.xml`] = `${HEAD}<worksheet xmlns="${MAIN}" xmlns:r="${REL}"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${widths.join("")}</cols><sheetData>${body.join("")}</sheetData>${hasTable ? '<tableParts count="1"><tablePart r:id="rId1"/></tableParts>' : ""}</worksheet>`;
@@ -64,7 +65,7 @@ export function workbook(sheets) {
   const styleId = sheets.length + 1;
   files["xl/workbook.xml"] = `${HEAD}<workbook xmlns="${MAIN}" xmlns:r="${REL}"><sheets>${sheetTags.join("")}</sheets></workbook>`;
   files["xl/_rels/workbook.xml.rels"] = `${HEAD}<Relationships xmlns="${PKG}/relationships">${sheetRels.join("")}<Relationship Id="rId${styleId}" Type="${REL}/styles" Target="styles.xml"/></Relationships>`;
-  files["xl/styles.xml"] = `${HEAD}<styleSheet xmlns="${MAIN}"><numFmts count="1"><numFmt numFmtId="164" formatCode="yyyy\\-mm\\-dd\\ hh:mm"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="3"><xf xfId="0"/><xf numFmtId="164" xfId="0" applyNumberFormat="1"/><xf fontId="1" xfId="0" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+  files["xl/styles.xml"] = `${HEAD}<styleSheet xmlns="${MAIN}"><numFmts count="2"><numFmt numFmtId="164" formatCode="yyyy\\-mm\\-dd\\ hh:mm"/><numFmt numFmtId="165" formatCode="yyyy\\-mm\\-dd"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="4"><xf xfId="0"/><xf numFmtId="164" xfId="0" applyNumberFormat="1"/><xf fontId="1" xfId="0" applyFont="1"/><xf numFmtId="165" xfId="0" applyNumberFormat="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
   files["_rels/.rels"] = `${HEAD}<Relationships xmlns="${PKG}/relationships"><Relationship Id="rId1" Type="${REL}/officeDocument" Target="xl/workbook.xml"/></Relationships>`;
   const contentTypes = `${HEAD}<Types xmlns="${PKG}/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${types.join("")}</Types>`;
   return zip({ "[Content_Types].xml": contentTypes, ...files });

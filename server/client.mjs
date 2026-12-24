@@ -59,6 +59,8 @@ export class CdsClient {
 
   async call(url, options = {}) {
     if (!this.apiKey) throw new ApiError("The CDS API key is not set. Create a free account at cds.climate.copernicus.eu, copy the API key from your profile, and add it in the plugin settings.");
+    // Checked here because fetch would repeat such a key, in full, in its own error message
+    if (!/^[\x21-\x7e]+$/.test(this.apiKey)) throw new ApiError("The CDS API key contains a space, a line break or another character that does not belong in a key. Copy it again and enter it in the plugin settings.");
     for (let attempt = 0; ; attempt++) {
       // Redirects are refused so that the key can never follow one to another host.
       const res = await fetch(url, { ...options, redirect: "error", signal: AbortSignal.timeout(60_000), headers: { "PRIVATE-TOKEN": this.apiKey, accept: "application/json", ...options.headers } });
