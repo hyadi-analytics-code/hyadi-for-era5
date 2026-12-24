@@ -1,0 +1,8 @@
+{
+  "name": "hyadi-era5",
+  "owner": { "name": "Hyadi Analytics" },
+  "description": "Hyadi for ERA5, by Hyadi Analytics. Unofficial.",
+  "plugins": [
+    { "name": "hyadi-for-era5", "source": "./", "description": "Beta. ERA5 solar irradiance and weather for any place since 1940, monthly summaries, and irradiance on single-axis trackers. Unofficial, by Hyadi Analytics." }
+  ]
+}

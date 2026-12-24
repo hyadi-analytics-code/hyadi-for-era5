@@ -1,0 +1,24 @@
+{
+  "name": "hyadi-for-era5",
+  "displayName": "Hyadi for ERA5",
+  "version": "0.1.0",
+  "description": "Beta. ERA5 solar irradiance and weather for any place since 1940: hourly time series, monthly summaries, and irradiance on single-axis trackers with backtracking, ready for Excel, Power BI, R and Python. Unofficial, by Hyadi Analytics.",
+  "author": { "name": "Hyadi Analytics", "url": "https://hyadi.energy" },
+  "homepage": "https://hyadi.energy",
+  "license": "MIT",
+  "keywords": ["solar", "era5", "irradiance", "weather", "reanalysis", "tracker", "transposition", "excel", "power-bi", "r", "python"],
+  "mcpServers": {
+    "era5": {
+      "command": "node",
+      "args": ["${CLAUDE_PLUGIN_ROOT}/server/index.mjs"],
+      "env": {
+        "CDS_API_KEY": "${user_config.api_key}",
+        "ERA5_OUTPUT_DIR": "${user_config.output_dir}"
+      }
+    }
+  },
+  "userConfig": {
+    "api_key": { "type": "string", "title": "Climate Data Store API key", "description": "Free. Create an account at cds.climate.copernicus.eu and copy the API key from your profile.", "sensitive": true, "required": true },
+    "output_dir": { "type": "string", "title": "Folder for saved files", "description": "Where workbooks, CSVs and downloaded ERA5 data are saved. Empty means era5 in your Downloads folder.", "default": "" }
+  }
+}
