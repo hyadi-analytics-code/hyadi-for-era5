@@ -2,9 +2,9 @@
 
 Ask Claude for solar irradiance and weather at any place since 1940, and for irradiance on single-axis trackers.
 
-**Beta.** The tracker maths is checked against pvlib, and the reading of ERA5's conventions against real ERA5 values. The connection to the Climate Data Store has only been tested against a simulated one, so check the first results.
+**Status: beta, version 0.1.1.** The tracker maths is checked against pvlib. On 27 December 2026 we ran it on live data from the Climate Data Store, from a Mac. See [What we have tested](#what-we-have-tested).
 
-An independent project by Hyadi Analytics. It is not made or endorsed by the European Union, Copernicus or ECMWF.
+An independent project by Hyadi Analytics, made with help from Claude. It is not made or endorsed by the European Union, Copernicus or ECMWF.
 
 ## What you can ask
 
@@ -12,12 +12,26 @@ An independent project by Hyadi Analytics. It is not made or endorsed by the Eur
 - "Transpose 2025 to a single-axis tracker with a 0.38 ground coverage ratio and 55 degree limit."
 - "Save hourly irradiance, temperature and wind for these three sites as an Excel workbook."
 
+## What we have tested
+
+| Tested on live data | Not tested yet |
+|---|---|
+| Monthly and yearly totals, 2015 to 2025, for Madrid | Excel and CSV files from live data, which have only been made from simulated data |
+| Hourly irradiance for one day in Madrid, against Google's public copy of ERA5 | Windows |
+| Single-axis tracker irradiance for all of 2025, at eight places on five continents | A pyranometer mounted on a tracker |
+
 ## Set up
 
 1. Create a free account at [cds.climate.copernicus.eu](https://cds.climate.copernicus.eu) and copy the API key from your profile.
 2. Open the Download tab of [ERA5 hourly time-series data on single levels](https://cds.climate.copernicus.eu/datasets/reanalysis-era5-single-levels-timeseries?tab=download) and accept the licence once.
-3. **Claude desktop app:** double-click `hyadi-for-era5.mcpb` and paste the key. For the skill, choose Add > Upload plugin in Customize > Plugins and select `hyadi-for-era5.zip`.
-   **Claude Code:** unpack the zip, then run `claude plugin marketplace add ./hyadi-for-era5` and `claude plugin install hyadi-for-era5@hyadi-era5`. This needs Node.js 18 or later.
+3. **Claude desktop app:** download [`hyadi-for-era5.mcpb`](https://github.com/hyadi-analytics-code/hyadi-for-era5/raw/main/download/hyadi-for-era5.mcpb), double-click it and paste the key in the window that opens. Keep the key out of the chat. For the guide that helps Claude read the results, go to Plugins > Add > Add marketplace and enter `hyadi-analytics-code/hyadi-for-era5`.
+   **Claude Code:** the plugin is enough. You need Node.js 18 or later:
+
+   ```
+   claude plugin marketplace add hyadi-analytics-code/hyadi-for-era5
+   claude plugin install hyadi-for-era5@hyadi-era5
+   ```
+4. **Check that it works.** Start a new chat and ask: "Get monthly GHI from ERA5 for Madrid (40.4, -3.7) for 2025." Every month should have `complete_percent` at 100.
 
 ## Tools
 
@@ -41,10 +55,12 @@ An independent project by Hyadi Analytics. It is not made or endorsed by the Eur
 
 ERA5 is a weather model corrected with observations. It is good for long-term averages and comparing years. It is not good enough for checking pyranometers, hourly or daily performance ratio, contractual tests or bankable reports. [A comparison with ground stations](https://publications.jrc.ec.europa.eu/repository/handle/JRC108636) found that its irradiance is on average about 4 W/m2 too high worldwide.
 
+The values are ERA5's own, with no correction towards other sources. ERA5 tends to give too much direct beam and too little diffuse light: [a NOAA study](https://repository.library.noaa.gov/view/noaa/67979) found this at a ground station in Pennsylvania. That raises DNI and tracker irradiance more than GHI.
+
 The Climate Data Store describes the time-series dataset as experimental and queues requests, so a first download can take minutes.
 
 ## Develop
 
-`npm test` needs only Node.js. `python test/reference.py` rewrites the pvlib reference values. `npm install` and `npm run pack` build the desktop extension. `server/core/` is shared with the other Hyadi weather plugins: do not change it in one of them only.
+`npm test` needs only Node.js. `python test/reference.py` rewrites the pvlib reference values. `npm install` and `npm run pack` build the desktop extension. Copy it to `download/` with each new version. `server/core/` is shared with the other Hyadi weather plugins: do not change it in one of them only.
 
 MIT license.
